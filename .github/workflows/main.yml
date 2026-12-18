@@ -1,0 +1,58 @@
+
+name: Build NEXUS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements-dev.txt
+
+      - run: ruff check .
+
+      - run: pytest
+
+      - name: Build EXE
+        shell: pwsh
+        run: >
+          pyinstaller --noconfirm --windowed
+          --name NEXUS --uac-admin
+          --add-data "resources;resources"
+          --collect-submodules app
+          --collect-submodules core
+          --collect-submodules services
+          --collect-submodules ui
+          main.py
+
+      - name: Verify EXE
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/NEXUS/NEXUS.exe)) {
+            throw "NEXUS.exe missing"
+          }
+
+      - name: Create portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/NEXUS/* `
+            -DestinationPath dist/NEXUS-Portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-portable
+          path: dist/NEXUS-Portable.zip
