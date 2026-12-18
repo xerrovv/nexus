@@ -11,48 +11,61 @@ permissions:
 
 jobs:
   build:
+    name: Build NEXUS EXE
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source code
+        uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - name: Install Python
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
 
-      - run: pip install -r requirements-dev.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
 
-      - run: ruff check .
+      - name: Check code
+        run: ruff check .
 
-      - run: pytest
+      - name: Run tests
+        run: pytest
 
       - name: Build EXE
         shell: pwsh
-        run: >
-          pyinstaller --noconfirm --windowed
-          --name NEXUS --uac-admin
-          --add-data "resources;resources"
-          --collect-submodules app
-          --collect-submodules core
-          --collect-submodules services
-          --collect-submodules ui
-          main.py
+        run: |
+          pyinstaller --noconfirm --clean --windowed `
+            --name NEXUS `
+            --uac-admin `
+            --add-data "resources;resources" `
+            --collect-submodules app `
+            --collect-submodules core `
+            --collect-submodules services `
+            --collect-submodules ui `
+            main.py
 
       - name: Verify EXE
         shell: pwsh
         run: |
-          if (-not (Test-Path dist/NEXUS/NEXUS.exe)) {
-            throw "NEXUS.exe missing"
+          if (-not (Test-Path "dist/NEXUS/NEXUS.exe")) {
+            throw "NEXUS.exe was not created!"
           }
 
       - name: Create portable ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path dist/NEXUS/* `
-            -DestinationPath dist/NEXUS-Portable.zip
+          Compress-Archive `
+            -Path "dist/NEXUS/*" `
+            -DestinationPath "dist/NEXUS-Portable.zip"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload EXE package
+        uses: actions/upload-artifact@v4
         with:
           name: NEXUS-portable
           path: dist/NEXUS-Portable.zip
+          if-no-files-found: error
+          retention-days: 30
