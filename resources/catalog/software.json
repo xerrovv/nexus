@@ -1,0 +1,12 @@
+{"version":1,"apps":[
+{"id":"Google.Chrome","name":"Google Chrome","category":"Browsers","publisher":"Google"},
+{"id":"Mozilla.Firefox","name":"Mozilla Firefox","category":"Browsers","publisher":"Mozilla"},
+{"id":"7zip.7zip","name":"7-Zip","category":"Archives","publisher":"Igor Pavlov"},
+{"id":"Discord.Discord","name":"Discord","category":"Communication","publisher":"Discord Inc."},
+{"id":"Telegram.TelegramDesktop","name":"Telegram Desktop","category":"Communication","publisher":"Telegram FZ-LLC"},
+{"id":"Valve.Steam","name":"Steam","category":"Gaming","publisher":"Valve"},
+{"id":"OBSProject.OBSStudio","name":"OBS Studio","category":"Multimedia","publisher":"OBS Project"},
+{"id":"VideoLAN.VLC","name":"VLC media player","category":"Multimedia","publisher":"VideoLAN"},
+{"id":"CPUID.CPU-Z","name":"CPU-Z","category":"Hardware monitoring","publisher":"CPUID"},
+{"id":"REALiX.HWiNFO","name":"HWiNFO","category":"Hardware monitoring","publisher":"REALiX"}
+]}
